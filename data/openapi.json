@@ -1,0 +1,1896 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "FitIndia - Fitness Studio Management API",
+    "description": "API for managing fitness studios including students, instructors, categories, batches, attendance, and payments",
+    "version": "1.0.0",
+    "contact": {
+      "name": "FitIndia Support",
+      "email": "support@fitindia.com"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8000/api/v1",
+      "description": "Development server"
+    },
+    {
+      "url": "https://api.fitindia.com/v1",
+      "description": "Production server"
+    }
+  ],
+  "tags": [
+    { "name": "Auth", "description": "Authentication endpoints" },
+    { "name": "Dashboard", "description": "Dashboard analytics and KPIs" },
+    { "name": "Categories", "description": "Category management" },
+    { "name": "Instructors", "description": "Instructor management" },
+    { "name": "Students", "description": "Student management" },
+    { "name": "Batches", "description": "Batch management" },
+    { "name": "Attendance", "description": "Attendance tracking" },
+    { "name": "Payments", "description": "Payment management" },
+    { "name": "Settings", "description": "Application settings" }
+  ],
+  "paths": {
+    "/auth/login": {
+      "post": {
+        "tags": ["Auth"],
+        "summary": "User login",
+        "operationId": "login",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/LoginRequest" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful login",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/LoginResponse" }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/logout": {
+      "post": {
+        "tags": ["Auth"],
+        "summary": "User logout",
+        "operationId": "logout",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": {
+            "description": "Successful logout",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/SuccessResponse" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/me": {
+      "get": {
+        "tags": ["Auth"],
+        "summary": "Get current user",
+        "operationId": "getCurrentUser",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": {
+            "description": "Current user details",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/User" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/dashboard/stats": {
+      "get": {
+        "tags": ["Dashboard"],
+        "summary": "Get dashboard statistics",
+        "operationId": "getDashboardStats",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": {
+            "description": "Dashboard statistics",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/DashboardStats" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/dashboard/charts/monthly-students": {
+      "get": {
+        "tags": ["Dashboard"],
+        "summary": "Get monthly student join data",
+        "operationId": "getMonthlyStudents",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "year",
+            "in": "query",
+            "schema": { "type": "integer" },
+            "description": "Year for data"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Monthly student data",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/MonthlyChartData" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/dashboard/charts/category-distribution": {
+      "get": {
+        "tags": ["Dashboard"],
+        "summary": "Get category distribution data",
+        "operationId": "getCategoryDistribution",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": {
+            "description": "Category distribution",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/CategoryDistribution" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/dashboard/charts/attendance-overview": {
+      "get": {
+        "tags": ["Dashboard"],
+        "summary": "Get attendance overview",
+        "operationId": "getAttendanceOverview",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "days",
+            "in": "query",
+            "schema": { "type": "integer", "default": 7 },
+            "description": "Number of days to include"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Attendance overview",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/AttendanceOverview" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/categories": {
+      "get": {
+        "tags": ["Categories"],
+        "summary": "List all categories",
+        "operationId": "listCategories",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "search",
+            "in": "query",
+            "schema": { "type": "string" },
+            "description": "Search term"
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": { "type": "string", "enum": ["Active", "Inactive"] },
+            "description": "Filter by status"
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": { "type": "integer", "default": 1 },
+            "description": "Page number"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": { "type": "integer", "default": 10 },
+            "description": "Items per page"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of categories",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/CategoryListResponse" }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["Categories"],
+        "summary": "Create a category",
+        "operationId": "createCategory",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CategoryInput" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Category created",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Category" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/categories/{id}": {
+      "get": {
+        "tags": ["Categories"],
+        "summary": "Get category by ID",
+        "operationId": "getCategory",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Category details",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Category" }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": ["Categories"],
+        "summary": "Update category",
+        "operationId": "updateCategory",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CategoryInput" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Category updated",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Category" }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": ["Categories"],
+        "summary": "Delete category",
+        "operationId": "deleteCategory",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Category deleted",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/SuccessResponse" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/instructors": {
+      "get": {
+        "tags": ["Instructors"],
+        "summary": "List all instructors",
+        "operationId": "listInstructors",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "search",
+            "in": "query",
+            "schema": { "type": "string" },
+            "description": "Search by name, phone, or email"
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "schema": { "type": "string" },
+            "description": "Filter by category ID"
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": { "type": "string", "enum": ["Active", "Inactive"] },
+            "description": "Filter by status"
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": { "type": "integer", "default": 1 }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": { "type": "integer", "default": 10 }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of instructors",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/InstructorListResponse" }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["Instructors"],
+        "summary": "Create an instructor",
+        "operationId": "createInstructor",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/InstructorInput" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Instructor created",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Instructor" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/instructors/{id}": {
+      "get": {
+        "tags": ["Instructors"],
+        "summary": "Get instructor by ID",
+        "operationId": "getInstructor",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Instructor details with batches and students",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/InstructorDetail" }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": ["Instructors"],
+        "summary": "Update instructor",
+        "operationId": "updateInstructor",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/InstructorInput" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Instructor updated",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Instructor" }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": ["Instructors"],
+        "summary": "Delete instructor",
+        "operationId": "deleteInstructor",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Instructor deleted",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/SuccessResponse" }
+              }
+            }
+          },
+          "400": {
+            "description": "Cannot delete - instructor assigned to active batches",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/students": {
+      "get": {
+        "tags": ["Students"],
+        "summary": "List all students",
+        "operationId": "listStudents",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "search",
+            "in": "query",
+            "schema": { "type": "string" },
+            "description": "Search by name, phone, or email"
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "schema": { "type": "string" },
+            "description": "Filter by category ID"
+          },
+          {
+            "name": "batch",
+            "in": "query",
+            "schema": { "type": "string" },
+            "description": "Filter by batch ID"
+          },
+          {
+            "name": "membershipStatus",
+            "in": "query",
+            "schema": { "type": "string", "enum": ["Active", "Expired", "Expiring Soon"] },
+            "description": "Filter by membership status"
+          },
+          {
+            "name": "paymentStatus",
+            "in": "query",
+            "schema": { "type": "string", "enum": ["Paid", "Pending", "Partial"] },
+            "description": "Filter by payment status"
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": { "type": "integer", "default": 1 }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": { "type": "integer", "default": 10 }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of students",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/StudentListResponse" }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["Students"],
+        "summary": "Create a student",
+        "operationId": "createStudent",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/StudentInput" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Student created",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Student" }
+              }
+            }
+          },
+          "400": {
+            "description": "Batch capacity exceeded",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/students/{id}": {
+      "get": {
+        "tags": ["Students"],
+        "summary": "Get student by ID",
+        "operationId": "getStudent",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Student details with payments and attendance",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/StudentDetail" }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": ["Students"],
+        "summary": "Update student",
+        "operationId": "updateStudent",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/StudentInput" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Student updated",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Student" }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": ["Students"],
+        "summary": "Delete student",
+        "operationId": "deleteStudent",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Student deleted",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/SuccessResponse" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/batches": {
+      "get": {
+        "tags": ["Batches"],
+        "summary": "List all batches",
+        "operationId": "listBatches",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "search",
+            "in": "query",
+            "schema": { "type": "string" },
+            "description": "Search by batch name"
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "schema": { "type": "string" },
+            "description": "Filter by category ID"
+          },
+          {
+            "name": "instructor",
+            "in": "query",
+            "schema": { "type": "string" },
+            "description": "Filter by instructor ID"
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": { "type": "string", "enum": ["Active", "Inactive"] },
+            "description": "Filter by status"
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": { "type": "integer", "default": 1 }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": { "type": "integer", "default": 10 }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of batches",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/BatchListResponse" }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["Batches"],
+        "summary": "Create a batch",
+        "operationId": "createBatch",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/BatchInput" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Batch created",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Batch" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/batches/{id}": {
+      "get": {
+        "tags": ["Batches"],
+        "summary": "Get batch by ID",
+        "operationId": "getBatch",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Batch details with students",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/BatchDetail" }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": ["Batches"],
+        "summary": "Update batch",
+        "operationId": "updateBatch",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/BatchInput" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Batch updated",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Batch" }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": ["Batches"],
+        "summary": "Delete batch",
+        "operationId": "deleteBatch",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Batch deleted",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/SuccessResponse" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/batches/{id}/students": {
+      "post": {
+        "tags": ["Batches"],
+        "summary": "Add students to batch",
+        "operationId": "addStudentsToBatch",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "studentIds": {
+                    "type": "array",
+                    "items": { "type": "string" }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Students added to batch",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/BatchDetail" }
+              }
+            }
+          },
+          "400": {
+            "description": "Batch capacity exceeded",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": ["Batches"],
+        "summary": "Remove student from batch",
+        "operationId": "removeStudentFromBatch",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "studentId": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Student removed from batch",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/SuccessResponse" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/attendance": {
+      "get": {
+        "tags": ["Attendance"],
+        "summary": "List attendance records",
+        "operationId": "listAttendance",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "batchId",
+            "in": "query",
+            "schema": { "type": "string" },
+            "description": "Filter by batch ID"
+          },
+          {
+            "name": "studentId",
+            "in": "query",
+            "schema": { "type": "string" },
+            "description": "Filter by student ID"
+          },
+          {
+            "name": "date",
+            "in": "query",
+            "schema": { "type": "string", "format": "date" },
+            "description": "Filter by date"
+          },
+          {
+            "name": "startDate",
+            "in": "query",
+            "schema": { "type": "string", "format": "date" },
+            "description": "Filter from date"
+          },
+          {
+            "name": "endDate",
+            "in": "query",
+            "schema": { "type": "string", "format": "date" },
+            "description": "Filter to date"
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": { "type": "string", "enum": ["Present", "Absent"] },
+            "description": "Filter by attendance status"
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": { "type": "integer", "default": 1 }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": { "type": "integer", "default": 50 }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of attendance records",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/AttendanceListResponse" }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["Attendance"],
+        "summary": "Mark attendance",
+        "operationId": "markAttendance",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/AttendanceInput" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Attendance marked",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/AttendanceRecord" }
+              }
+            }
+          },
+          "400": {
+            "description": "Duplicate attendance for same student+batch+date",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/attendance/bulk": {
+      "post": {
+        "tags": ["Attendance"],
+        "summary": "Bulk mark attendance for a batch",
+        "operationId": "bulkMarkAttendance",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/BulkAttendanceInput" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Bulk attendance marked",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/BulkAttendanceResponse" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/attendance/{id}": {
+      "put": {
+        "tags": ["Attendance"],
+        "summary": "Update attendance record",
+        "operationId": "updateAttendance",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "status": { "type": "string", "enum": ["Present", "Absent"] }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Attendance updated",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/AttendanceRecord" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/attendance/export": {
+      "get": {
+        "tags": ["Attendance"],
+        "summary": "Export attendance data as CSV",
+        "operationId": "exportAttendance",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "batchId",
+            "in": "query",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "startDate",
+            "in": "query",
+            "schema": { "type": "string", "format": "date" }
+          },
+          {
+            "name": "endDate",
+            "in": "query",
+            "schema": { "type": "string", "format": "date" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "CSV file",
+            "content": {
+              "text/csv": {
+                "schema": { "type": "string", "format": "binary" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/payments": {
+      "get": {
+        "tags": ["Payments"],
+        "summary": "List all payments",
+        "operationId": "listPayments",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "studentId",
+            "in": "query",
+            "schema": { "type": "string" },
+            "description": "Filter by student ID"
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": { "type": "string", "enum": ["Paid", "Pending", "Partial"] },
+            "description": "Filter by payment status"
+          },
+          {
+            "name": "month",
+            "in": "query",
+            "schema": { "type": "string" },
+            "description": "Filter by payment month (YYYY-MM)"
+          },
+          {
+            "name": "startDate",
+            "in": "query",
+            "schema": { "type": "string", "format": "date" }
+          },
+          {
+            "name": "endDate",
+            "in": "query",
+            "schema": { "type": "string", "format": "date" }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": { "type": "integer", "default": 1 }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": { "type": "integer", "default": 10 }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of payments",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/PaymentListResponse" }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["Payments"],
+        "summary": "Record a payment",
+        "operationId": "createPayment",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/PaymentInput" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Payment recorded",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Payment" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/payments/{id}": {
+      "get": {
+        "tags": ["Payments"],
+        "summary": "Get payment by ID",
+        "operationId": "getPayment",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Payment details",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Payment" }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": ["Payments"],
+        "summary": "Update payment",
+        "operationId": "updatePayment",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/PaymentInput" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Payment updated",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Payment" }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": ["Payments"],
+        "summary": "Delete payment",
+        "operationId": "deletePayment",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Payment deleted",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/SuccessResponse" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/payments/pending": {
+      "get": {
+        "tags": ["Payments"],
+        "summary": "Get pending payments summary",
+        "operationId": "getPendingPayments",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": {
+            "description": "Pending payments summary",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/PendingPaymentsSummary" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/payments/export": {
+      "get": {
+        "tags": ["Payments"],
+        "summary": "Export payments as CSV",
+        "operationId": "exportPayments",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "startDate",
+            "in": "query",
+            "schema": { "type": "string", "format": "date" }
+          },
+          {
+            "name": "endDate",
+            "in": "query",
+            "schema": { "type": "string", "format": "date" }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": { "type": "string", "enum": ["Paid", "Pending", "Partial"] }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "CSV file",
+            "content": {
+              "text/csv": {
+                "schema": { "type": "string", "format": "binary" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/settings": {
+      "get": {
+        "tags": ["Settings"],
+        "summary": "Get application settings",
+        "operationId": "getSettings",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": {
+            "description": "Application settings",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Settings" }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": ["Settings"],
+        "summary": "Update application settings",
+        "operationId": "updateSettings",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/Settings" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Settings updated",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Settings" }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    },
+    "schemas": {
+      "LoginRequest": {
+        "type": "object",
+        "required": ["email", "password"],
+        "properties": {
+          "email": { "type": "string", "format": "email" },
+          "password": { "type": "string", "minLength": 6 }
+        }
+      },
+      "LoginResponse": {
+        "type": "object",
+        "properties": {
+          "token": { "type": "string" },
+          "user": { "$ref": "#/components/schemas/User" }
+        }
+      },
+      "User": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "email": { "type": "string", "format": "email" },
+          "name": { "type": "string" },
+          "role": { "type": "string", "enum": ["Admin", "Instructor"] },
+          "avatar": { "type": "string" },
+          "createdAt": { "type": "string", "format": "date-time" }
+        }
+      },
+      "SuccessResponse": {
+        "type": "object",
+        "properties": {
+          "success": { "type": "boolean" },
+          "message": { "type": "string" }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "properties": {
+          "error": { "type": "string" },
+          "message": { "type": "string" },
+          "statusCode": { "type": "integer" }
+        }
+      },
+      "PaginationMeta": {
+        "type": "object",
+        "properties": {
+          "page": { "type": "integer" },
+          "limit": { "type": "integer" },
+          "total": { "type": "integer" },
+          "totalPages": { "type": "integer" }
+        }
+      },
+      "DashboardStats": {
+        "type": "object",
+        "properties": {
+          "totalStudents": { "type": "integer" },
+          "totalInstructors": { "type": "integer" },
+          "activeBatches": { "type": "integer" },
+          "pendingPayments": { "type": "integer" },
+          "todayAttendance": {
+            "type": "object",
+            "properties": {
+              "present": { "type": "integer" },
+              "absent": { "type": "integer" },
+              "total": { "type": "integer" }
+            }
+          },
+          "expiringMemberships": { "type": "integer" },
+          "revenueThisMonth": { "type": "number" }
+        }
+      },
+      "MonthlyChartData": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "month": { "type": "string" },
+                "count": { "type": "integer" }
+              }
+            }
+          }
+        }
+      },
+      "CategoryDistribution": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "category": { "type": "string" },
+                "count": { "type": "integer" },
+                "percentage": { "type": "number" }
+              }
+            }
+          }
+        }
+      },
+      "AttendanceOverview": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "date": { "type": "string", "format": "date" },
+                "present": { "type": "integer" },
+                "absent": { "type": "integer" }
+              }
+            }
+          }
+        }
+      },
+      "Category": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string" },
+          "description": { "type": "string" },
+          "status": { "type": "string", "enum": ["Active", "Inactive"] },
+          "studentCount": { "type": "integer" },
+          "batchCount": { "type": "integer" },
+          "createdAt": { "type": "string", "format": "date-time" },
+          "updatedAt": { "type": "string", "format": "date-time" }
+        }
+      },
+      "CategoryInput": {
+        "type": "object",
+        "required": ["name"],
+        "properties": {
+          "name": { "type": "string" },
+          "description": { "type": "string" },
+          "status": { "type": "string", "enum": ["Active", "Inactive"], "default": "Active" }
+        }
+      },
+      "CategoryListResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/Category" }
+          },
+          "meta": { "$ref": "#/components/schemas/PaginationMeta" }
+        }
+      },
+      "Instructor": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string" },
+          "phone": { "type": "string" },
+          "email": { "type": "string", "format": "email" },
+          "address": { "type": "string" },
+          "age": { "type": "integer" },
+          "experience": { "type": "integer" },
+          "certifications": { "type": "array", "items": { "type": "string" } },
+          "categories": { "type": "array", "items": { "$ref": "#/components/schemas/Category" } },
+          "categoryIds": { "type": "array", "items": { "type": "string" } },
+          "joiningDate": { "type": "string", "format": "date" },
+          "status": { "type": "string", "enum": ["Active", "Inactive"] },
+          "avatar": { "type": "string" },
+          "createdAt": { "type": "string", "format": "date-time" },
+          "updatedAt": { "type": "string", "format": "date-time" }
+        }
+      },
+      "InstructorInput": {
+        "type": "object",
+        "required": ["name", "phone", "email", "categoryIds"],
+        "properties": {
+          "name": { "type": "string" },
+          "phone": { "type": "string" },
+          "email": { "type": "string", "format": "email" },
+          "address": { "type": "string" },
+          "age": { "type": "integer" },
+          "experience": { "type": "integer" },
+          "certifications": { "type": "array", "items": { "type": "string" } },
+          "categoryIds": { "type": "array", "items": { "type": "string" } },
+          "joiningDate": { "type": "string", "format": "date" },
+          "status": { "type": "string", "enum": ["Active", "Inactive"], "default": "Active" }
+        }
+      },
+      "InstructorDetail": {
+        "allOf": [
+          { "$ref": "#/components/schemas/Instructor" },
+          {
+            "type": "object",
+            "properties": {
+              "batches": {
+                "type": "array",
+                "items": { "$ref": "#/components/schemas/Batch" }
+              },
+              "totalStudents": { "type": "integer" }
+            }
+          }
+        ]
+      },
+      "InstructorListResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/Instructor" }
+          },
+          "meta": { "$ref": "#/components/schemas/PaginationMeta" }
+        }
+      },
+      "Membership": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "startDate": { "type": "string", "format": "date" },
+          "endDate": { "type": "string", "format": "date" },
+          "durationMonths": { "type": "integer" },
+          "fee": { "type": "number" },
+          "status": { "type": "string", "enum": ["Active", "Expired", "Expiring Soon"] }
+        }
+      },
+      "Student": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string" },
+          "phone": { "type": "string" },
+          "email": { "type": "string", "format": "email" },
+          "address": { "type": "string" },
+          "age": { "type": "integer" },
+          "category": { "$ref": "#/components/schemas/Category" },
+          "categoryId": { "type": "string" },
+          "batch": { "$ref": "#/components/schemas/Batch" },
+          "batchId": { "type": "string" },
+          "membership": { "$ref": "#/components/schemas/Membership" },
+          "avatar": { "type": "string" },
+          "joiningDate": { "type": "string", "format": "date" },
+          "status": { "type": "string", "enum": ["Active", "Inactive"] },
+          "createdAt": { "type": "string", "format": "date-time" },
+          "updatedAt": { "type": "string", "format": "date-time" }
+        }
+      },
+      "StudentInput": {
+        "type": "object",
+        "required": ["name", "phone", "email", "categoryId", "membership"],
+        "properties": {
+          "name": { "type": "string" },
+          "phone": { "type": "string" },
+          "email": { "type": "string", "format": "email" },
+          "address": { "type": "string" },
+          "age": { "type": "integer" },
+          "categoryId": { "type": "string" },
+          "batchId": { "type": "string" },
+          "membership": {
+            "type": "object",
+            "properties": {
+              "startDate": { "type": "string", "format": "date" },
+              "endDate": { "type": "string", "format": "date" },
+              "durationMonths": { "type": "integer" },
+              "fee": { "type": "number" }
+            }
+          },
+          "status": { "type": "string", "enum": ["Active", "Inactive"], "default": "Active" }
+        }
+      },
+      "StudentDetail": {
+        "allOf": [
+          { "$ref": "#/components/schemas/Student" },
+          {
+            "type": "object",
+            "properties": {
+              "payments": {
+                "type": "array",
+                "items": { "$ref": "#/components/schemas/Payment" }
+              },
+              "attendanceRecords": {
+                "type": "array",
+                "items": { "$ref": "#/components/schemas/AttendanceRecord" }
+              },
+              "attendanceSummary": {
+                "type": "object",
+                "properties": {
+                  "total": { "type": "integer" },
+                  "present": { "type": "integer" },
+                  "absent": { "type": "integer" },
+                  "percentage": { "type": "number" }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "StudentListResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/Student" }
+          },
+          "meta": { "$ref": "#/components/schemas/PaginationMeta" }
+        }
+      },
+      "Batch": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string" },
+          "category": { "$ref": "#/components/schemas/Category" },
+          "categoryId": { "type": "string" },
+          "instructor": { "$ref": "#/components/schemas/Instructor" },
+          "instructorId": { "type": "string" },
+          "daysOfWeek": {
+            "type": "array",
+            "items": { "type": "string", "enum": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"] }
+          },
+          "startTime": { "type": "string", "format": "time" },
+          "endTime": { "type": "string", "format": "time" },
+          "capacity": { "type": "integer" },
+          "enrolledCount": { "type": "integer" },
+          "status": { "type": "string", "enum": ["Active", "Inactive"] },
+          "createdAt": { "type": "string", "format": "date-time" },
+          "updatedAt": { "type": "string", "format": "date-time" }
+        }
+      },
+      "BatchInput": {
+        "type": "object",
+        "required": ["name", "categoryId", "instructorId", "daysOfWeek", "startTime", "endTime", "capacity"],
+        "properties": {
+          "name": { "type": "string" },
+          "categoryId": { "type": "string" },
+          "instructorId": { "type": "string" },
+          "daysOfWeek": {
+            "type": "array",
+            "items": { "type": "string", "enum": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"] }
+          },
+          "startTime": { "type": "string", "format": "time" },
+          "endTime": { "type": "string", "format": "time" },
+          "capacity": { "type": "integer" },
+          "status": { "type": "string", "enum": ["Active", "Inactive"], "default": "Active" }
+        }
+      },
+      "BatchDetail": {
+        "allOf": [
+          { "$ref": "#/components/schemas/Batch" },
+          {
+            "type": "object",
+            "properties": {
+              "students": {
+                "type": "array",
+                "items": { "$ref": "#/components/schemas/Student" }
+              }
+            }
+          }
+        ]
+      },
+      "BatchListResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/Batch" }
+          },
+          "meta": { "$ref": "#/components/schemas/PaginationMeta" }
+        }
+      },
+      "AttendanceRecord": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "student": { "$ref": "#/components/schemas/Student" },
+          "studentId": { "type": "string" },
+          "batch": { "$ref": "#/components/schemas/Batch" },
+          "batchId": { "type": "string" },
+          "date": { "type": "string", "format": "date" },
+          "status": { "type": "string", "enum": ["Present", "Absent"] },
+          "markedBy": { "type": "string" },
+          "createdAt": { "type": "string", "format": "date-time" }
+        }
+      },
+      "AttendanceInput": {
+        "type": "object",
+        "required": ["studentId", "batchId", "date", "status"],
+        "properties": {
+          "studentId": { "type": "string" },
+          "batchId": { "type": "string" },
+          "date": { "type": "string", "format": "date" },
+          "status": { "type": "string", "enum": ["Present", "Absent"] }
+        }
+      },
+      "BulkAttendanceInput": {
+        "type": "object",
+        "required": ["batchId", "date", "records"],
+        "properties": {
+          "batchId": { "type": "string" },
+          "date": { "type": "string", "format": "date" },
+          "records": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "studentId": { "type": "string" },
+                "status": { "type": "string", "enum": ["Present", "Absent"] }
+              }
+            }
+          }
+        }
+      },
+      "BulkAttendanceResponse": {
+        "type": "object",
+        "properties": {
+          "success": { "type": "boolean" },
+          "recordsCreated": { "type": "integer" },
+          "recordsUpdated": { "type": "integer" }
+        }
+      },
+      "AttendanceListResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/AttendanceRecord" }
+          },
+          "meta": { "$ref": "#/components/schemas/PaginationMeta" }
+        }
+      },
+      "Payment": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "student": { "$ref": "#/components/schemas/Student" },
+          "studentId": { "type": "string" },
+          "amount": { "type": "number" },
+          "paymentDate": { "type": "string", "format": "date" },
+          "paymentMonth": { "type": "string" },
+          "status": { "type": "string", "enum": ["Paid", "Pending", "Partial"] },
+          "paymentMode": { "type": "string", "enum": ["Cash", "UPI", "Card", "Bank Transfer"] },
+          "notes": { "type": "string" },
+          "createdAt": { "type": "string", "format": "date-time" },
+          "updatedAt": { "type": "string", "format": "date-time" }
+        }
+      },
+      "PaymentInput": {
+        "type": "object",
+        "required": ["studentId", "amount", "paymentMonth", "status"],
+        "properties": {
+          "studentId": { "type": "string" },
+          "amount": { "type": "number" },
+          "paymentDate": { "type": "string", "format": "date" },
+          "paymentMonth": { "type": "string" },
+          "status": { "type": "string", "enum": ["Paid", "Pending", "Partial"] },
+          "paymentMode": { "type": "string", "enum": ["Cash", "UPI", "Card", "Bank Transfer"] },
+          "notes": { "type": "string" }
+        }
+      },
+      "PaymentListResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/Payment" }
+          },
+          "meta": { "$ref": "#/components/schemas/PaginationMeta" }
+        }
+      },
+      "PendingPaymentsSummary": {
+        "type": "object",
+        "properties": {
+          "totalPending": { "type": "integer" },
+          "totalAmount": { "type": "number" },
+          "students": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "student": { "$ref": "#/components/schemas/Student" },
+                "pendingAmount": { "type": "number" },
+                "pendingMonths": { "type": "integer" }
+              }
+            }
+          }
+        }
+      },
+      "Settings": {
+        "type": "object",
+        "properties": {
+          "studioName": { "type": "string" },
+          "studioAddress": { "type": "string" },
+          "studioPhone": { "type": "string" },
+          "studioEmail": { "type": "string", "format": "email" },
+          "currency": { "type": "string", "default": "INR" },
+          "timezone": { "type": "string", "default": "Asia/Kolkata" },
+          "dataMode": { "type": "string", "enum": ["mock", "api"], "default": "mock" },
+          "apiBaseUrl": { "type": "string" },
+          "notifications": {
+            "type": "object",
+            "properties": {
+              "paymentReminders": { "type": "boolean" },
+              "membershipExpiry": { "type": "boolean" },
+              "attendanceAlerts": { "type": "boolean" }
+            }
+          },
+          "theme": { "type": "string", "enum": ["light", "dark", "system"], "default": "system" }
+        }
+      }
+    }
+  }
+}
